@@ -7,26 +7,33 @@
       name="viewport"
       content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
     />
-    <title>devvit</title>
+    <title>Spread Wars</title>
   </head>
   <body class="app">
-    <img class="snoo" src="/snoo.png" alt="Snoo" />
-    <div class="content">
-      <h1 class="title" id="title"></h1>
-      <p class="description">
-        Edit <span class="code">src/client/splash.ts</span> to get started.
-      </p>
+    <div class="hero">
+      <div class="brand">SPREAD<span class="accent">WARS</span></div>
+      <div class="tagline">PvP market making arena</div>
     </div>
-    <div>
-      <button class="start-button" id="start-button">Start</button>
+
+    <div class="meta-row">
+      <div class="meta-item">
+        <div class="meta-icon">📊</div>
+        <div class="meta-txt">Post quotes</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-icon">⚡</div>
+        <div class="meta-txt">Read signals</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-icon">💰</div>
+        <div class="meta-txt">Earn the spread</div>
+      </div>
     </div>
-    <footer class="footer">
-      <div class="docs-link" tabindex="0" id="docs-link">Docs</div>
-      <span class="divider">|</span>
-      <div class="docs-link" tabindex="0" id="playtest-link">r/Devvit</div>
-      <span class="divider">|</span>
-      <div class="docs-link" tabindex="0" id="discord-link">Discord</div>
-    </footer>
+
+    <div id="round-status" class="round-status"></div>
+
+    <button class="play-btn" id="start-button">▶ ENTER ARENA</button>
+
     <script type="module" src="splash.js" defer></script>
   </body>
 </html>

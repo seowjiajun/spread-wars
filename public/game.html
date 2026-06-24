@@ -7,28 +7,136 @@
       name="viewport"
       content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width, height=device-height, user-scalable=0"
     />
-    <title>devvit</title>
+    <title>Spread Wars</title>
   </head>
-  <body class="app">
-    <img class="snoo" src="/snoo.png" alt="Snoo" />
-    <div class="content">
-      <h1 class="title" id="title"></h1>
-      <p class="description">
-        Edit <span class="code">src/client/game.ts</span> to get started.
-      </p>
+  <body>
+
+    <!-- ── Role select ──────────────────────────────── -->
+    <div id="s-role">
+      <div class="brand">SPREAD<span class="brand-accent">WARS</span></div>
+      <p class="tagline">PvP market making arena</p>
+      <div class="role-grid">
+        <div class="role-card" id="card-maker">
+          <div class="role-icon">📊</div>
+          <div class="role-name">MAKER</div>
+          <div class="role-desc">Post bid/ask quotes. Earn the spread from noise traders. Survive the informed trader.</div>
+          <button class="btn-role" id="btn-maker">MAKE MARKETS</button>
+        </div>
+        <div class="role-card" id="card-taker">
+          <div class="role-icon">⚡</div>
+          <div class="role-name">TAKER</div>
+          <div class="role-desc">Read your private signal. Pick your moment. Exploit mispriced quotes.</div>
+          <button class="btn-role" id="btn-taker">TAKE ORDERS</button>
+        </div>
+      </div>
+      <div id="round-info" class="round-info hidden"></div>
     </div>
-    <div class="counter-row">
-      <button class="counter-button" id="decrement-button">-</button>
-      <span class="counter-value" id="counter-value">0</span>
-      <button class="counter-button" id="increment-button">+</button>
+
+    <!-- ── Game screen ──────────────────────────────── -->
+    <div id="s-game" class="hidden">
+
+      <!-- Header -->
+      <div id="hdr">
+        <div class="hdr-left">
+          <span class="hdr-sym">WIDGET/USD</span>
+          <span id="hdr-mid" class="hdr-mid">$—</span>
+        </div>
+        <div class="hdr-right">
+          <span id="hdr-timer" class="timer">—:——</span>
+          <span id="hdr-badge" class="badge badge-wait">WAIT</span>
+        </div>
+      </div>
+
+      <!-- Informed trader warning -->
+      <div id="informed-bar" class="informed-bar hidden">
+        ⚡ INSIDER IN THE MARKET — WATCH YOUR QUOTES
+      </div>
+
+      <!-- Price chart -->
+      <canvas id="chart"></canvas>
+
+      <!-- Maker controls -->
+      <div id="maker-ctl" class="ctl hidden">
+        <div class="ctl-row">
+          <div class="q-side bid-side">
+            <div class="q-label">BID</div>
+            <div class="q-row">
+              <button class="q-btn" id="bid-dn">−</button>
+              <span class="q-val bid-val" id="bid-val">—</span>
+              <button class="q-btn" id="bid-up">+</button>
+            </div>
+          </div>
+          <div class="spread-mid">
+            <div class="spread-label">SPREAD</div>
+            <div class="spread-val" id="spread-val">—</div>
+          </div>
+          <div class="q-side ask-side">
+            <div class="q-label ask-lbl">ASK</div>
+            <div class="q-row">
+              <button class="q-btn" id="ask-dn">−</button>
+              <span class="q-val ask-val" id="ask-val">—</span>
+              <button class="q-btn" id="ask-up">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="maker-footer">
+          <div class="signal-hint" id="maker-signal">signal ≈ —</div>
+          <button class="btn-post" id="btn-post">POST QUOTES</button>
+        </div>
+        <div class="post-msg" id="post-msg"></div>
+      </div>
+
+      <!-- Taker controls -->
+      <div id="taker-ctl" class="ctl hidden">
+        <div class="ob">
+          <div class="ob-ask" id="ob-ask">ASK —</div>
+          <div class="ob-spread" id="ob-spread">no quotes</div>
+          <div class="ob-bid" id="ob-bid">BID —</div>
+        </div>
+        <div class="taker-btns">
+          <button class="btn-buy" id="btn-buy">BUY ↑</button>
+          <button class="btn-sell" id="btn-sell">SELL ↓</button>
+        </div>
+        <div class="signal-row">
+          <span class="signal-lbl">Your signal</span>
+          <span class="signal-val" id="taker-signal">—</span>
+          <span class="signal-hint" id="taker-hint"></span>
+        </div>
+        <div class="post-msg" id="trade-msg"></div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div id="lb">
+        <div class="lb-hdr">LEADERBOARD</div>
+        <div id="lb-rows"></div>
+      </div>
+
+      <!-- Footer -->
+      <div id="footer">
+        <div class="foot-item">P&L <span id="my-pnl" class="pnl-val">$0.00</span></div>
+        <div class="foot-item">POS <span id="my-pos" class="foot-val">0</span></div>
+        <div class="foot-item">⭐ <span id="my-rating" class="foot-val">1000</span></div>
+        <div class="foot-item role-pill" id="my-role">MAKER</div>
+      </div>
     </div>
-    <footer class="footer">
-      <div class="docs-link" tabindex="0" id="docs-link">Docs</div>
-      <span class="divider">|</span>
-      <div class="docs-link" tabindex="0" id="playtest-link">r/Devvit</div>
-      <span class="divider">|</span>
-      <div class="docs-link" tabindex="0" id="discord-link">Discord</div>
-    </footer>
+
+    <!-- ── Settlement overlay ────────────────────────── -->
+    <div id="s-settle" class="hidden">
+      <div class="settle-card">
+        <div class="settle-hdr">SETTLEMENT</div>
+        <div class="settle-tv">
+          True Value: <strong id="st-tv">$—</strong>
+        </div>
+        <div class="settle-result" id="st-result">—</div>
+        <div class="settle-rating" id="st-rating">Rating: —</div>
+        <div class="settle-lb" id="st-lb"></div>
+        <div class="settle-actions">
+          <button class="btn-role" id="btn-change-role">CHANGE ROLE</button>
+          <button class="btn-post" id="btn-continue">CONTINUE →</button>
+        </div>
+      </div>
+    </div>
+
     <script type="module" src="game.js" defer></script>
   </body>
 </html>

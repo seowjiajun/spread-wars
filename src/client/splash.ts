@@ -1,32 +1,41 @@
-import { navigateTo, context, requestExpandedMode } from "@devvit/web/client";
+import { requestExpandedMode, context } from "@devvit/web/client";
+import { ApiEndpoint } from "../shared/api.ts";
+import type { GameStateResponse } from "../shared/api.ts";
 
-const docsLink = document.getElementById("docs-link") as HTMLDivElement;
-const playtestLink = document.getElementById("playtest-link") as HTMLDivElement;
-const discordLink = document.getElementById("discord-link") as HTMLDivElement;
-const startButton = document.getElementById(
-  "start-button",
-) as HTMLButtonElement;
+const startButton = document.getElementById("start-button") as HTMLButtonElement;
+const roundStatus = document.getElementById("round-status") as HTMLDivElement;
 
 startButton.addEventListener("click", (e) => {
   requestExpandedMode(e, "game");
 });
 
-docsLink.addEventListener("click", () => {
-  navigateTo("https://developers.reddit.com/docs");
-});
+async function fetchStatus(): Promise<void> {
+  try {
+    const res = await fetch(ApiEndpoint.State);
+    if (!res.ok) return;
+    const state = (await res.json()) as GameStateResponse;
+    const { round, players } = state;
 
-playtestLink.addEventListener("click", () => {
-  navigateTo("https://www.reddit.com/r/Devvit");
-});
-
-discordLink.addEventListener("click", () => {
-  navigateTo("https://discord.com/invite/R7yu2wh9Qz");
-});
-
-const titleElement = document.getElementById("title") as HTMLHeadingElement;
-
-function init() {
-  titleElement.textContent = `Hey ${context.username ?? "user"} 👋`;
+    if (round.status === "active") {
+      const left = Math.max(0, round.endTs - state.serverTs);
+      const m = Math.floor(left / 60_000);
+      const s = Math.floor((left % 60_000) / 1000);
+      roundStatus.textContent = `Round active — ${m}:${s.toString().padStart(2, "0")} left · ${players.length} player${players.length !== 1 ? "s" : ""}`;
+    } else if (round.status === "settling") {
+      roundStatus.textContent = `Round settling — jump in for the next one`;
+    } else {
+      const left = Math.ceil(Math.max(0, round.waitUntil - state.serverTs) / 1000);
+      if (left > 0) {
+        roundStatus.textContent = `Next round in ${left}s`;
+      } else {
+        roundStatus.textContent = `Waiting for players — be the first!`;
+      }
+    }
+  } catch {
+    // ignore
+  }
 }
 
-init();
+console.log(`[SpreadWars] splash — ${context.username ?? "anon"}`);
+fetchStatus();
+setInterval(() => { void fetchStatus(); }, 3000);
